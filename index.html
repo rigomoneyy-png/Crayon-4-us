@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crayon4Us</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>🖍️ Crayon4Us</h1>
+<p class="sub">For us who don't know what goes together.<br>Pick a colour. We'll do the rest.</p>
+
+<h3>1. What are you starting with?</h3>
+<div class="chips" id="itemChips">
+  <button class="chip active" data-item="shirt">👕 Shirt</button>
+  <button class="chip" data-item="pants">👖 Pants</button>
+  <button class="chip" data-item="shoes">👟 Shoes</button>
+  <button class="chip" data-item="hat">🧢 Hat</button>
+</div>
+
+<h3>2. What colour is it?</h3>
+<div class="colors" id="colors"></div>
+
+<h3>3. Filter by vibe</h3>
+<div class="chips" id="vibeChips">
+  <button class="chip active" data-vibe="All">All</button>
+  <button class="chip" data-vibe="Clean">Clean</button>
+  <button class="chip" data-vibe="Streetwear">Streetwear</button>
+  <button class="chip" data-vibe="Smart">Smart</button>
+  <button class="chip" data-vibe="Summer">Summer</button>
+  <button class="chip" data-vibe="Classic">Classic</button>
+  <button class="chip" data-vibe="Earthy">Earthy</button>
+</div>
+
+<label class="toggle">
+  <input type="checkbox" id="hatToggle" checked>
+  Show hat in outfit
+</label>
+
+<button class="main-btn" onclick="randomCombo()">🎲 I don't want to think, surprise me</button>
+
+<h3>4. Wear it like this:</h3>
+<div id="results"></div>
+
+<h3>❤️ Saved favourites</h3>
+<div id="favourites"></div>
+
+<script>
+const C = {
+  Black:"#111111", White:"#ffffff", Navy:"#1b2a4a", Grey:"#8a8a8a",
+  Beige:"#d9c7a7", Brown:"#6b4226", Olive:"#6b7043", Burgundy:"#6e1423",
+  "Light Blue":"#a8c8e8", Cream:"#f3ead8", Khaki:"#b8a888", Denim:"#3a5a80"
+};
+
+const combos = {
+  Black:[
+    {vibe:"Clean", pants:"Beige", shoes:"White", hat:"Black"},
+    {vibe:"Streetwear", pants:"Grey", shoes:"White", hat:"Burgundy"},
+    {vibe:"Streetwear", pants:"Black", shoes:"Black", hat:"Black"}
+  ],
+  White:[
+    {vibe:"Clean", pants:"Navy", shoes:"White", hat:"Navy"},
+    {vibe:"Summer", pants:"Khaki", shoes:"Brown", hat:"Beige"},
+    {vibe:"Classic", pants:"Denim", shoes:"White", hat:"Black"}
+  ],
+  Navy:[
+    {vibe:"Clean", pants:"Cream", shoes:"White", hat:"Beige"},
+    {vibe:"Smart", pants:"Grey", shoes:"Brown", hat:"Navy"},
+    {vibe:"Streetwear", pants:"Black", shoes:"White", hat:"White"}
+  ],
+  Olive:[
+    {vibe:"Clean", pants:"Cream", shoes:"White", hat:"Brown"},
+    {vibe:"Earthy", pants:"Brown", shoes:"Black", hat:"Beige"},
+    {vibe:"Classic", pants:"Navy", shoes:"White", hat:"Black"}
+  ],
+  Burgundy:[
+    {vibe:"Smart", pants:"Black", shoes:"Black", hat:"Black"},
+    {vibe:"Clean", pants:"Cream", shoes:"White", hat:"Beige"},
+    {vibe:"Classic", pants:"Navy", shoes:"Brown", hat:"Navy"}
+  ],
+  "Light Blue":[
+    {vibe:"Clean", pants:"White", shoes:"White", hat:"Navy"},
+    {vibe:"Classic", pants:"Navy", shoes:"Brown", hat:"Beige"},
+    {vibe:"Summer", pants:"Khaki", shoes:"White", hat:"White"}
+  ],
+  Beige:[
+    {vibe:"Earthy", pants:"Brown", shoes:"White", hat:"Olive"},
+    {vibe:"Clean", pants:"White", shoes:"White", hat:"Beige"},
+    {vibe:"Smart", pants:"Navy", shoes:"Brown", hat:"Navy"}
+  ],
+  Grey:[
+    {vibe:"Clean", pants:"Black", shoes:"White", hat:"Black"},
+    {vibe:"Smart", pants:"Navy", shoes:"White", hat:"Grey"},
+    {vibe:"Streetwear", pants:"Denim", shoes:"White", hat:"Burgundy"}
+  ]
+};
+
+// Turn shirt-based combos into full outfits
+const outfits = [];
+Object.keys(combos).forEach(shirt=>{
+  combos[shirt].forEach(c=>{
+    outfits.push({shirt:shirt, pants:c.pants, shoes:c.shoes, hat:c.hat, vibe:c.vibe});
+  });
+});
+
+let startItem = "shirt";
+let selected = "Olive";
+let vibeFilter = "All";
+let favourites = JSON.parse(localStorage.getItem("crayonFavs") || "[]");
+
+const colorsDiv = document.getElementById("colors");
+const results = document.getElementById("results");
+const favDiv = document.getElementById("favourites");
+const hatToggle = document.getElementById("hatToggle");
+
+function coloursForItem(){
+  return [...new Set(outfits.map(o=>o[startItem]))];
+}
+
+function renderColours(){
+  const list = coloursForItem();
+  if(!list.includes(selected)) selected = list[0];
+  colorsDiv.innerHTML = "";
+  list.forEach(name=>{
+    const div=document.createElement("div");
+    div.className="swatch"+(name===selected?" active":"");
+    div.innerHTML=`<div class="dot" style="background:${C[name]}"></div>${name}`;
+    div.onclick=()=>{selected=name;render()};
+    colorsDiv.appendChild(div);
+  });
+}
+
+function item(icon,label,color){
+  return `<div class="item"><div class="block" style="background:${C[color]}"></div>${icon}<br>${color} ${label}</div>`;
+}
+
+function outfitText(o){
+  let text = `${o.shirt} shirt + ${o.pants} pants + ${o.shoes} shoes`;
+  if(hatToggle.checked) text += ` + ${o.hat} hat`;
+  return text + ` (${o.vibe}) - Crayon4Us`;
+}
+
+function card(o, isFav){
+  const text = outfitText(o);
+  const key = JSON.stringify(o);
+  const saved = favourites.some(f=>JSON.stringify(f)===key);
+  return `
+  <div class="card">
+    <div class="vibe">${o.vibe}</div>
+    <div class="outfit ${hatToggle.checked ? "" : "no-hat"}">
+      ${item("👕","Shirt",o.shirt)}
+      ${item("👖","Pants",o.pants)}
+      ${item("👟","Shoes",o.shoes)}
+      ${hatToggle.checked ? item("🧢","Hat",o.hat) : ""}
+    </div>
+    <div class="actions">
+      <button onclick='toggleFav(${key})'>${saved ? "❤️ Saved" : "🤍 Save"}</button>
+      <button onclick="copyText(\`${text}\`)">📋 Copy</button>
+      <a target="_blank" href="https://wa.me/?text=${encodeURIComponent(text)}">💬 WhatsApp</a>
+    </div>
+  </div>`;
+}
+
+function render(){
+  renderColours();
+  let list = outfits.filter(o=>o[startItem]===selected);
+  if(vibeFilter!=="All") list = list.filter(o=>o.vibe===vibeFilter);
+
+  results.innerHTML = list.length
+    ? list.map(o=>card(o,false)).join("")
+    : `<div class="card">No ${vibeFilter} combo for ${selected} ${startItem} yet. Try All.</div>`;
+
+  favDiv.innerHTML = favourites.length
+    ? favourites.map(o=>card(o,true)).join("")
+    : `<div class="card">No favourites yet. Tap 🤍 Save on a combo.</div>`;
+}
+
+function toggleFav(o){
+  const key = JSON.stringify(o);
+  if(favourites.some(f=>JSON.stringify(f)===key)){
+    favourites = favourites.filter(f=>JSON.stringify(f)!==key);
+  } else {
+    favourites.push(o);
+  }
+  localStorage.setItem("crayonFavs", JSON.stringify(favourites));
+  render();
+}
+
+function copyText(text){
+  navigator.clipboard.writeText(text);
+  alert("Copied: " + text);
+}
+
+function randomCombo(){
+  const o = outfits[Math.floor(Math.random()*outfits.length)];
+  startItem = "shirt";
+  selected = o.shirt;
+  vibeFilter = "All";
+  document.querySelectorAll("#itemChips .chip").forEach(b=>b.classList.toggle("active", b.dataset.item==="shirt"));
+  document.querySelectorAll("#vibeChips .chip").forEach(b=>b.classList.toggle("active", b.dataset.vibe==="All"));
+  render();
+  results.scrollIntoView({behavior:"smooth"});
+}
+
+document.querySelectorAll("#itemChips .chip").forEach(btn=>{
+  btn.onclick=()=>{
+    startItem=btn.dataset.item;
+    document.querySelectorAll("#itemChips .chip").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    render();
+  };
+});
+
+document.querySelectorAll("#vibeChips .chip").forEach(btn=>{
+  btn.onclick=()=>{
+    vibeFilter=btn.dataset.vibe;
+    document.querySelectorAll("#vibeChips .chip").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    render();
+  };
+});
+
+hatToggle.onchange = render;
+render();
+</script>
+</body>
+</html>
