@@ -1,0 +1,39 @@
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;padding:20px;color:#fff;background:linear-gradient(180deg,#111 0%,#1a1a2e 100%);min-height:100vh}
+h1{text-align:center;margin-bottom:5px;font-size:38px;letter-spacing:-1px}
+p.sub{text-align:center;color:#aaa;margin-top:0;line-height:1.5}
+h3{margin:28px 0 12px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:999px;border:1px solid #444;background:#222;color:#fff;cursor:pointer;font-weight:bold}
+.chip.active{background:#FFD700;color:#111;border-color:#FFD700}
+
+.colors{display:flex;flex-wrap:wrap;gap:12px}
+.swatch{width:60px;text-align:center;cursor:pointer;font-size:11px;color:#ccc;transition:transform .15s ease}
+.swatch:hover{transform:translateY(-3px)}
+.dot{width:54px;height:54px;border-radius:50%;border:3px solid #333;margin:0 auto 6px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.swatch.active{color:#FFD700;font-weight:bold}
+.swatch.active .dot{border-color:#FFD700;transform:scale(1.1)}
+
+.toggle{display:flex;align-items:center;gap:10px;margin:20px 0 5px;color:#ddd;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:#FFD700}
+
+.main-btn{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(90deg,#FFD700,#ff9f1a);color:#111;font-weight:bold;font-size:16px;margin-top:16px;cursor:pointer;box-shadow:0 8px 20px rgba(255,159,26,.25)}
+.main-btn:active{transform:scale(.98)}
+
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin-bottom:14px}
+.vibe{color:#FFD700;font-weight:bold;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+.outfit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;text-align:center;font-size:12px}
+.outfit.no-hat{grid-template-columns:repeat(3,1fr)}
+.item{background:rgba(0,0,0,.35);border-radius:12px;padding:10px 4px;line-height:1.4}
+.block{height:44px;border-radius:9px;margin-bottom:7px;border:1px solid rgba(255,255,255,.25)}
+
+.actions{display:flex;gap:8px;margin-top:14px}
+.actions button,.actions a{flex:1;text-align:center;padding:11px 4px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;text-decoration:none}
+.actions button:active,.actions a:active{transform:scale(.97)}
+
+@media(max-width:420px){
+  .outfit{grid-template-columns:repeat(2,1fr)}
+  .outfit.no-hat{grid-template-columns:repeat(3,1fr)}
+  h1{font-size:32px}
+}
